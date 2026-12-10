@@ -9,7 +9,7 @@ import secrets
 import time
 import uuid
 from dataclasses import dataclass
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
@@ -66,6 +66,47 @@ def enrollment_url(policy: LicensePolicy, identity: dict) -> str:
     policy.check()
     proof = make_proof(identity, "enroll")
     return policy.server_url.rstrip("/") + "/#pair=" + encode(json.dumps(proof, separators=(",", ":")).encode())
+
+
+DEFAULT_PURCHASE_URL = "https://dkore.vndns.io.vn/tapo"
+
+def _purchase_origin(value: object) -> str:
+    if not isinstance(value, str):
+        return ""
+    value = value.strip()
+    if len(value) > 500:
+        return ""
+    try:
+        url = urlsplit(value)
+    except ValueError:
+        return ""
+    if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment or url.port not in (None, 443):
+        return ""
+    return f"https://{url.netloc}{url.path.rstrip('/')}"
+
+async def fetch_purchase_url(session, policy: LicensePolicy, version: str = "") -> str:
+    """Return the DKore purchase page for this version, falling back safely."""
+    if not version:
+        return DEFAULT_PURCHASE_URL
+    from aiohttp import ClientError, ClientTimeout
+
+    policy.check()
+    endpoint = policy.server_url.rstrip("/") + "/api/license/portal?" + urlencode({"version": version})
+    try:
+        async with session.get(endpoint, timeout=ClientTimeout(total=5), allow_redirects=False) as response:
+            if response.status != 200:
+                return DEFAULT_PURCHASE_URL
+            data = b""
+            while chunk := await response.content.read(4097 - len(data)):
+                data += chunk
+                if len(data) > 4096:
+                    return DEFAULT_PURCHASE_URL
+            payload = json.loads(data)
+        if not isinstance(payload, dict) or payload.get("product") != PRODUCT:
+            return DEFAULT_PURCHASE_URL
+        return _purchase_origin(payload.get("purchase_url")) or DEFAULT_PURCHASE_URL
+    except (ClientError, TimeoutError, ValueError, TypeError, KeyError, AttributeError):
+        return DEFAULT_PURCHASE_URL
 
 def verify_lease(policy: LicensePolicy, identity: dict, license_key: str, token: str, now: float | None = None) -> dict:
     try:

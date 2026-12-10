@@ -13,12 +13,13 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 
-from .const import CONF_CONNECTION_MODE, DOMAIN, MODE_CLOUD_NOTIFICATIONS
+from .const import CONF_CONNECTION_MODE, DOMAIN, MODE_CLOUD_NOTIFICATIONS, VERSION
 from .license_client import (
     LICENSE_INSTANCE,
     LicenseError,
     LicenseUnavailable,
     enrollment_url,
+    fetch_purchase_url,
     new_identity,
     request_lease,
     verify_lease,
@@ -113,7 +114,8 @@ async def _async_license_form(flow, user_input=None, entry=None):
                     return flow.async_create_entry(title="", data=dict(entry.options))
                 flow._license_verified = True
                 return await flow.async_step_cloud_login()
-        return flow.async_show_form(step_id="license", errors=errors, data_schema=vol.Schema({vol.Required("license_key"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))}), description_placeholders={"license_url": enrollment_url(policy, data["identity"])})
+        purchase = await fetch_purchase_url(async_get_clientsession(flow.hass), policy, VERSION)
+        return flow.async_show_form(step_id="license", errors=errors, data_schema=vol.Schema({vol.Required("license_key"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))}), description_placeholders={"license_url": enrollment_url(policy, data["identity"]), "purchase_url": purchase})
     except (LicenseError, OSError, ValueError):
         return flow.async_abort(reason="license_configuration")
 

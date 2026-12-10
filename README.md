@@ -2,7 +2,7 @@
 
 # Tapo Connect — Camera Tapo trên Home Assistant
 
-**Phiên bản 0.15.1 · Tapo C260 qua cloud · Tiếng Việt · Có license**
+**Phiên bản 0.16.0 · Tapo C260 qua cloud · Tiếng Việt · Có license**
 
 Custom integration đưa camera Tapo C260 lên Home Assistant qua **cloud TP-Link**: đọc thông báo nhận diện (người quen/người lạ/vật nuôi/xe/…), điều khiển ~48 setting (LED, riêng tư, ghi hình, PTZ, preset, lịch ghi, độ nhạy AI, ngày/đêm…). Không cần cùng LAN, không cần Camera Account, không cần cài mồi Tapo Control.
 
@@ -57,27 +57,26 @@ Bản này **bắt buộc license key** cho mọi entry mới. Một key chỉ g
 ### Bước 1 — Mở form License trong HA
 
 1. Vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Tapo Connect**.
-2. HA sẽ hiện form **License** với ô nhập `license_key` và một **link đăng ký** (chứa identity riêng của bản cài — không phải mật khẩu, không phải token camera).
-3. Click link đó (hoặc copy dán vào trình duyệt).
+2. HA sẽ hiện form **License** với ô nhập `license_key`, một **link đăng ký/trial** trên portal cũ (chứa identity riêng của bản cài) và — từ bản 0.16.0 — một link **Mua license trên DKore**.
+3. Link portal cũ có hiệu lực **30 phút**. Hết hạn thì đóng form và mở lại bước License để lấy link mới. **Không mở nhiều flow cài đặt cùng lúc.**
 
-> Link này hiệu lực **30 phút**. Hết hạn thì đóng form và mở lại bước License để lấy link mới. **Không mở nhiều flow cài đặt cùng lúc.**
+### Bước 2 — Đăng ký, dùng thử hoặc mua license
 
-### Bước 2 — Đăng nhập portal
+**Đăng ký / dùng thử** tại portal cũ `https://tapo-connect-license.vercel.app`:
 
-Trên portal `https://tapo-connect-license.vercel.app`:
+1. Tạo tài khoản bằng **email hoặc số điện thoại + mật khẩu** (không dùng OTP).
+2. Mở link từ HA → hoàn thành chống bot → nhận key miễn phí **24 giờ** (tính từ lúc cấp). Mỗi email/bản cài chỉ được **1 trial**.
 
-1. Nhập **email** của bạn → portal gửi **mã OTP 8 số** về email.
-2. Nhập OTP để đăng nhập dashboard.
-3. Dashboard cho phép:
-   - **Dùng thử (Trial)**: mở link từ HA → hoàn thành chống bot → nhận key miễn phí **24 giờ** (tính từ lúc cấp). Mỗi email/bản cài chỉ được **1 trial**.
-   - **Mua gói trả phí**:
-     - **7 ngày** — 50.000đ
-     - **Vĩnh viễn** — 200.000đ
-   - Thanh toán qua **PayOS** (quét QR, giữ nguyên số tiền và nội dung chuyển khoản `RD<mã đơn>`). Backend tự xác minh và cấp key sau khi tiền về.
+**Mua gói trả phí** tại `https://dkore.vndns.io.vn/tapo`:
+
+1. Đăng nhập bằng chính tài khoản Tapo Connect cũ (email/số điện thoại + mật khẩu).
+2. Chọn **7 ngày — 50.000đ** hoặc **Vĩnh viễn — 200.000đ**.
+3. Thanh toán PayOS trên DKore. License được cấp tự động vào đúng tài khoản Tapo Connect sau khi PayOS xác nhận.
+4. Key vẫn xem được ở cả `/tapo` trên DKore và dashboard portal cũ.
 
 ### Bước 3 — Dán key vào HA
 
-1. Trên dashboard portal, **sao chép license key** (dạng `RD-XXXX-XXXX-…`).
+1. Trên `/tapo` hoặc dashboard portal cũ, **sao chép license key** (dạng `RD-XXXX-XXXX-…`).
 2. Quay lại HA, **dán key vào ô license_key** trong form License → Submit.
 3. HA gọi license server để kích hoạt. Thành công → chuyển sang bước đăng nhập Tapo.
 
@@ -171,7 +170,7 @@ Các `tag` dùng được: `stranger`, `familiar`, `person`, `pet`, `vehicle`, `
 
 | Tình huống | Cách xử lý |
 |---|---|
-| **Key hết hạn** | Vào portal gia hạn → nhận key mới → vào **Cấu hình → License** trên entry → dán key mới. |
+| **Key hết hạn** | Mua/gia hạn tại https://dkore.vndns.io.vn/tapo → nhận key mới → vào **Cấu hình → License** trên entry → dán key mới. |
 | **Key bị khóa/thu hồi** | Entry sẽ ngừng ở lần kiểm tra tiếp theo (≤ 15 phút). Kiểm tra portal để biết lý do. |
 | **Đổi HA / mất `.storage/` / cài lại** | Liên hệ admin portal **Reset** key → key mới sẽ cấp (giữ nguyên thời hạn còn lại) → nhập key mới ở entry. |
 | **Mất mạng tạm thời** | HA dùng **lease đã ký** tối đa **24 giờ** từ lần xác minh thành công gần nhất. Không có lease hợp lệ → entry dừng, không cấp quyền giả. |
@@ -187,7 +186,7 @@ Các `tag` dùng được: `stranger`, `familiar`, `person`, `pet`, `vehicle`, `
 | `license_rejected` | Key sai/hết hạn/thu hồi | Kiểm tra lại trên dashboard portal; mua/gia hạn nếu cần |
 | `license_unavailable` | Mất mạng/server lỗi | Đợi 1 phút rồi thử lại; HA sẽ tự retry |
 | `license_in_use` | Key đã gắn entry khác | Reset key trên portal hoặc dùng key khác |
-| `license_configuration` | File `license_policy.json` bị sửa | Cài lại integration từ bản gốc |
+| `license_configuration` | Cấu hình license server bị sửa | Cài lại integration từ bản gốc |
 | `invalid_auth` | Sai email/mật khẩu Tapo | Kiểm tra lại trong app Tapo trước |
 | Không nhận OTP | Tapo chưa yêu cầu MFA / email vào spam | Kiểm tra spam, thử lại sau 1 phút |
 | Không thấy camera | C260 chưa đăng ký vào tài khoản Tapo | Mở app Tapo → thêm camera trước |
@@ -214,7 +213,8 @@ Các `tag` dùng được: `stranger`, `familiar`, `person`, `pet`, `vehicle`, `
 ## Hỗ trợ
 
 - Issues: https://github.com/trankhanhduy2929-beep/tapo-connect-ha/issues
-- Portal license: https://tapo-connect-license.vercel.app
+- Mua license trên DKore: https://dkore.vndns.io.vn/tapo
+- Portal license cũ: https://tapo-connect-license.vercel.app
 - Khi báo lỗi: dùng **Tải xuống chẩn đoán** trên entry (đã che credentials). **Không** đăng mật khẩu, token, license key, email, ảnh mặt công khai.
 
 ## Giấy phép & kế thừa

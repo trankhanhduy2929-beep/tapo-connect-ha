@@ -94,7 +94,7 @@
       },
       "license": {
         "title": "License Tapo Connect",
-        "description": "Chưa có key? [Đăng ký, nhận TEST 1 ngày miễn phí hoặc mua license]({license_url}). Một key chỉ gắn một entry custom trong HA. Gói trả phí tính từ kích hoạt đầu; trial tính ngay khi cấp. Dán key bên dưới. Không gửi tài khoản, mật khẩu hay dữ liệu camera Tapo lên server license.",
+        "description": "Chưa có key? [Đăng ký hoặc nhận TEST 1 ngày tại portal cũ]({license_url}). [Mua license trên DKore]({purchase_url}). Một key chỉ gắn một entry custom trong HA. Gói trả phí tính từ kích hoạt đầu; trial tính ngay khi cấp. Dán key bên dưới. Không gửi tài khoản, mật khẩu hay dữ liệu camera Tapo lên server license.",
         "data": {
           "license_key": "License Key"
         }
@@ -193,7 +193,7 @@
       },
       "license": {
         "title": "License Tapo Connect",
-        "description": "Chưa có key? [Đăng ký, nhận TEST 1 ngày miễn phí hoặc mua license]({license_url}). Một key chỉ gắn một entry custom trong HA. Gói trả phí tính từ kích hoạt đầu; trial tính ngay khi cấp. Dán key bên dưới. Không gửi tài khoản, mật khẩu hay dữ liệu camera Tapo lên server license.",
+        "description": "Chưa có key? [Đăng ký hoặc nhận TEST 1 ngày tại portal cũ]({license_url}). [Mua license trên DKore]({purchase_url}). Một key chỉ gắn một entry custom trong HA. Gói trả phí tính từ kích hoạt đầu; trial tính ngay khi cấp. Dán key bên dưới. Không gửi tài khoản, mật khẩu hay dữ liệu camera Tapo lên server license.",
         "data": {
           "license_key": "License Key"
         }

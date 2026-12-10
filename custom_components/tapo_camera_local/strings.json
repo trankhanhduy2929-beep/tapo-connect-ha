@@ -94,7 +94,7 @@
       },
       "license": {
         "title": "Tapo Connect license",
-        "description": "No key yet? [Register, get a free 1-day trial or buy a license]({license_url}). One key binds one custom entry in HA. Paid duration starts on first activation; trial starts when issued. Paste the key below. Tapo credentials are never sent to the license server.",
+        "description": "No key yet? [Register or get a free 1-day trial on the old portal]({license_url}). [Buy a license on DKore]({purchase_url}). One key binds one custom entry in HA. Paid duration starts on first activation; trial starts when issued. Paste the key below. Tapo credentials are never sent to the license server.",
         "data": {
           "license_key": "License Key"
         }
@@ -1345,7 +1345,7 @@
       },
       "license": {
         "title": "Tapo Connect license",
-        "description": "No key yet? [Register, get a free 1-day trial or buy a license]({license_url}). One key binds one custom entry in HA. Paid duration starts on first activation; trial starts when issued. Paste the key below. Tapo credentials are never sent to the license server.",
+        "description": "No key yet? [Register or get a free 1-day trial on the old portal]({license_url}). [Buy a license on DKore]({purchase_url}). One key binds one custom entry in HA. Paid duration starts on first activation; trial starts when issued. Paste the key below. Tapo credentials are never sent to the license server.",
         "data": {
           "license_key": "License Key"
         }
