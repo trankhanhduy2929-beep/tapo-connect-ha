@@ -19,7 +19,7 @@ from .license_client import (
     LicenseError,
     LicenseUnavailable,
     enrollment_url,
-    fetch_purchase_url,
+    fetch_portals,
     new_identity,
     request_lease,
     verify_lease,
@@ -114,8 +114,8 @@ async def _async_license_form(flow, user_input=None, entry=None):
                     return flow.async_create_entry(title="", data=dict(entry.options))
                 flow._license_verified = True
                 return await flow.async_step_cloud_login()
-        purchase = await fetch_purchase_url(async_get_clientsession(flow.hass), policy, VERSION)
-        return flow.async_show_form(step_id="license", errors=errors, data_schema=vol.Schema({vol.Required("license_key"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))}), description_placeholders={"license_url": enrollment_url(policy, data["identity"]), "purchase_url": purchase})
+        portals = await fetch_portals(async_get_clientsession(flow.hass), policy, VERSION)
+        return flow.async_show_form(step_id="license", errors=errors, data_schema=vol.Schema({vol.Required("license_key"): selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD))}), description_placeholders={"license_url": enrollment_url(policy, data["identity"], portals["enrollment_url"]), "purchase_url": portals["purchase_url"]})
     except (LicenseError, OSError, ValueError):
         return flow.async_abort(reason="license_configuration")
 

@@ -2,7 +2,7 @@
 
 # Tapo Connect — Camera Tapo trên Home Assistant
 
-**Phiên bản 0.16.0 · Tapo C260 qua cloud · Tiếng Việt · Có license**
+**Phiên bản 0.17.0 · Tapo C260 qua cloud · Tiếng Việt · Có license**
 
 Custom integration đưa camera Tapo C260 lên Home Assistant qua **cloud TP-Link**: đọc thông báo nhận diện (người quen/người lạ/vật nuôi/xe/…), điều khiển ~48 setting (LED, riêng tư, ghi hình, PTZ, preset, lịch ghi, độ nhạy AI, ngày/đêm…). Không cần cùng LAN, không cần Camera Account, không cần cài mồi Tapo Control.
 
@@ -57,31 +57,34 @@ Bản này **bắt buộc license key** cho mọi entry mới. Một key chỉ g
 ### Bước 1 — Mở form License trong HA
 
 1. Vào **Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → Tapo Connect**.
-2. HA sẽ hiện form **License** với ô nhập `license_key`, một **link đăng ký/trial** trên portal cũ (chứa identity riêng của bản cài) và — từ bản 0.16.0 — một link **Mua license trên DKore**.
-3. Link portal cũ có hiệu lực **30 phút**. Hết hạn thì đóng form và mở lại bước License để lấy link mới. **Không mở nhiều flow cài đặt cùng lúc.**
+2. HA sẽ hiện form **License** với ô nhập `license_key`, một **link đăng ký/trial** trên DKore (chứa identity riêng của bản cài) và một link **Mua license trên DKore**.
+3. Link đăng ký/trial có hiệu lực **30 phút**. Hết hạn thì đóng form và mở lại bước License để lấy link mới. **Không mở nhiều flow cài đặt cùng lúc.**
 
 ### Bước 2 — Đăng ký, dùng thử hoặc mua license
 
-**Đăng ký / dùng thử** tại portal cũ `https://tapo-connect-license.vercel.app`:
+**Đăng ký / dùng thử** tại `https://dkore.vndns.io.vn/tapo`:
 
-1. Tạo tài khoản bằng **email hoặc số điện thoại + mật khẩu** (không dùng OTP).
-2. Mở link từ HA → hoàn thành chống bot → nhận key miễn phí **24 giờ** (tính từ lúc cấp). Mỗi email/bản cài chỉ được **1 trial**.
+1. Mở link từ HA → đăng nhập hoặc tạo tài khoản bằng **email/số điện thoại + mật khẩu** (không dùng OTP).
+2. Bấm **Nhận dùng thử 1 ngày** → nhận key miễn phí **24 giờ** (tính từ lúc cấp). Mỗi tài khoản/bản cài chỉ được **1 trial**.
+3. DKore kiểm tra chữ ký bản cài từ link HA; không cần Turnstile trên DKore.
 
 **Mua gói trả phí** tại `https://dkore.vndns.io.vn/tapo`:
 
 1. Đăng nhập bằng chính tài khoản Tapo Connect cũ (email/số điện thoại + mật khẩu).
 2. Chọn **7 ngày — 50.000đ** hoặc **Vĩnh viễn — 200.000đ**.
 3. Thanh toán PayOS trên DKore. License được cấp tự động vào đúng tài khoản Tapo Connect sau khi PayOS xác nhận.
-4. Key vẫn xem được ở cả `/tapo` trên DKore và dashboard portal cũ.
+4. Key hiện trong mục **License của bạn** trên `/tapo`.
 
 ### Bước 3 — Dán key vào HA
 
-1. Trên `/tapo` hoặc dashboard portal cũ, **sao chép license key** (dạng `RD-XXXX-XXXX-…`).
+1. Trên `/tapo`, **sao chép license key** (dạng `RD-XXXX-XXXX-…`).
 2. Quay lại HA, **dán key vào ô license_key** trong form License → Submit.
 3. HA gọi license server để kích hoạt. Thành công → chuyển sang bước đăng nhập Tapo.
 
 > Nếu báo `license_rejected`: key sai/đã hết hạn/đã gắn HA khác.
 > Nếu báo `license_unavailable`: mất mạng/server lỗi — thử lại sau 1 phút.
+
+> Bản **<0.17.0** vẫn dùng portal cũ `https://tapo-connect-license.vercel.app` cho đăng ký/trial. Bản **0.17.0+** dùng DKore cho cả đăng ký, trial và mua license.
 
 ### Bước 4 — Đăng nhập camera Tapo (bước kế tiếp ngay sau license)
 

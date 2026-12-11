@@ -62,12 +62,14 @@ def make_proof(identity: dict, action: str, license_key: str = "") -> dict:
     message = "\n".join(["RD1", action, PRODUCT, identity["instance_id"], public, str(timestamp), nonce, license_key])
     return {"instanceId": identity["instance_id"], "product": PRODUCT, "publicKey": public, "timestamp": timestamp, "nonce": nonce, "licenseKey": license_key, "signature": encode(key.sign(message.encode()))}
 
-def enrollment_url(policy: LicensePolicy, identity: dict) -> str:
+def enrollment_url(policy: LicensePolicy, identity: dict, portal_url: str | None = None) -> str:
     policy.check()
     proof = make_proof(identity, "enroll")
-    return policy.server_url.rstrip("/") + "/#pair=" + encode(json.dumps(proof, separators=(",", ":")).encode())
+    base = (portal_url or policy.server_url).rstrip("/")
+    return base + "#pair=" + encode(json.dumps(proof, separators=(",", ":")).encode())
 
 
+DEFAULT_PORTAL_URL = "https://dkore.vndns.io.vn/tapo"
 DEFAULT_PURCHASE_URL = "https://dkore.vndns.io.vn/tapo"
 
 def _purchase_origin(value: object) -> str:
@@ -84,10 +86,11 @@ def _purchase_origin(value: object) -> str:
         return ""
     return f"https://{url.netloc}{url.path.rstrip('/')}"
 
-async def fetch_purchase_url(session, policy: LicensePolicy, version: str = "") -> str:
-    """Return the DKore purchase page for this version, falling back safely."""
+async def fetch_portals(session, policy: LicensePolicy, version: str = "") -> dict[str, str]:
+    """Return the browser portal URLs for this version, falling back safely."""
+    fallback = {"purchase_url": DEFAULT_PURCHASE_URL, "enrollment_url": DEFAULT_PORTAL_URL}
     if not version:
-        return DEFAULT_PURCHASE_URL
+        return fallback
     from aiohttp import ClientError, ClientTimeout
 
     policy.check()
@@ -95,18 +98,25 @@ async def fetch_purchase_url(session, policy: LicensePolicy, version: str = "") 
     try:
         async with session.get(endpoint, timeout=ClientTimeout(total=5), allow_redirects=False) as response:
             if response.status != 200:
-                return DEFAULT_PURCHASE_URL
+                return fallback
             data = b""
             while chunk := await response.content.read(4097 - len(data)):
                 data += chunk
                 if len(data) > 4096:
-                    return DEFAULT_PURCHASE_URL
+                    return fallback
             payload = json.loads(data)
         if not isinstance(payload, dict) or payload.get("product") != PRODUCT:
-            return DEFAULT_PURCHASE_URL
-        return _purchase_origin(payload.get("purchase_url")) or DEFAULT_PURCHASE_URL
+            return fallback
+        return {
+            "purchase_url": _purchase_origin(payload.get("purchase_url")) or DEFAULT_PURCHASE_URL,
+            "enrollment_url": _purchase_origin(payload.get("enrollment_url")) or DEFAULT_PORTAL_URL,
+        }
     except (ClientError, TimeoutError, ValueError, TypeError, KeyError, AttributeError):
-        return DEFAULT_PURCHASE_URL
+        return fallback
+
+async def fetch_purchase_url(session, policy: LicensePolicy, version: str = "") -> str:
+    """Compatibility wrapper used by older callers/tests."""
+    return (await fetch_portals(session, policy, version))["purchase_url"]
 
 def verify_lease(policy: LicensePolicy, identity: dict, license_key: str, token: str, now: float | None = None) -> dict:
     try:
